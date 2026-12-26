@@ -49,9 +49,9 @@ describe('transcriptStandbyHint', () => {
     expect(hint).toContain('without pressing Space');
   });
 
-  it('reminds the user to say Ultron when wake word is also enabled', () => {
+  it('reminds the user to say E.D.I.T.H. when wake word is also enabled', () => {
     const hint = transcriptStandbyHint(true, true);
     expect(hint).toContain('Hands-free is on');
-    expect(hint).toContain('Ultron');
+    expect(hint).toContain('E.D.I.T.H.');
   });
 });
