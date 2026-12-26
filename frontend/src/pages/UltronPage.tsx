@@ -105,7 +105,7 @@ const DEFAULTS: Settings = {
   lang: 'es-MX',
   engine: 'ultron',
   browserVoice: '',
-  kokoroVoice: 'bm_george',
+  kokoroVoice: 'af_heart',
   rate: 1.05,
   model: 'ultron-free',
   replyStyle: 'short',
@@ -159,6 +159,7 @@ function loadSettings(): Settings {
     // E.D.I.T.H. defaults: installs that never changed language/callMe get Spanish + jefe.
     if (saved.lang === 'en-IN') saved.lang = 'es-MX';
     if (saved.callMe === 'sir') saved.callMe = 'jefe';
+    if (saved.kokoroVoice === 'bm_george') saved.kokoroVoice = 'af_heart'; // E.D.I.T.H. voice is female
     return { ...DEFAULTS, ...saved };
   } catch {
     return DEFAULTS;
