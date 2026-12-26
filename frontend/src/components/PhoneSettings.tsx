@@ -33,6 +33,7 @@ const TITLES: Record<SettingsPage, string> = {
   notes: 'What’s new',
 };
 const LANGS: Record<Settings['lang'], string> = {
+  'es-MX': 'Español (México)',
   'en-IN': 'English (India)',
   'en-GB': 'English (UK)',
   'en-US': 'English (US)',

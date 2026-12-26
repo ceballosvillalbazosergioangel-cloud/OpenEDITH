@@ -417,7 +417,7 @@ export function VisionMode({
           <div className="pip">
             <video ref={attach} autoPlay muted playsInline />
             <div className="pip-badge">
-              <span /> ULTRON · VISION
+              <span /> E.D.I.T.H. · VISIÓN
             </div>
             <div className="pip-bar">
               <button onClick={full}>⤢ Back</button>
