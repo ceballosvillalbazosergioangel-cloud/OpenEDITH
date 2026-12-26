@@ -36,6 +36,9 @@ jobs:
         with:
           targets: aarch64-linux-android
 
+      - name: Update npm
+        run: npm install -g npm@11.19.0
+
       - name: Build frontend
         working-directory: frontend
         run: |
