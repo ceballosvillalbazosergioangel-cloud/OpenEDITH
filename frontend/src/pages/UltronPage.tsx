@@ -81,7 +81,7 @@ const isMaleVoice = (id: string) => id[1] === 'm';
 export type Settings = {
   accent: Accent;
   ears: 'browser' | 'whisper'; // browser = Edge/Chrome cloud recognition, live + fast
-  lang: 'en-IN' | 'en-GB' | 'en-US' | 'hi-IN' | 'pt-BR';
+  lang: 'es-MX' | 'en-IN' | 'en-GB' | 'en-US' | 'hi-IN' | 'pt-BR';
   engine: 'ultron' | 'browser' | 'kokoro';
   browserVoice: string; // '' = best British voice available
   kokoroVoice: string;
@@ -102,14 +102,14 @@ export type Settings = {
 const DEFAULTS: Settings = {
   accent: 'ultron',
   ears: 'browser',
-  lang: 'en-IN',
+  lang: 'es-MX',
   engine: 'ultron',
   browserVoice: '',
   kokoroVoice: 'bm_george',
   rate: 1.05,
   model: 'ultron-free',
   replyStyle: 'short',
-  callMe: 'sir',
+  callMe: 'jefe',
   creator: '',
   autoListen: false,
   wakeWord: false,
@@ -156,6 +156,9 @@ function loadSettings(): Settings {
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     // Phone, once: everyone starts with the neural orb, then chooses their own default in Settings.
     if (onPhone() && !saved.look) Object.assign(saved, { look: 'orb', orb: 'neural' });
+    // E.D.I.T.H. defaults: installs that never changed language/callMe get Spanish + jefe.
+    if (saved.lang === 'en-IN') saved.lang = 'es-MX';
+    if (saved.callMe === 'sir') saved.callMe = 'jefe';
     return { ...DEFAULTS, ...saved };
   } catch {
     return DEFAULTS;
@@ -169,7 +172,9 @@ function systemPrompt(s: Settings, brief = false): string {
       ? 'Reply in one to three short spoken sentences.'
       : 'Reply thoroughly but conversationally, in short spoken sentences.';
   const language =
-    s.lang === 'pt-BR'
+    s.lang === 'es-MX'
+      ? 'Always reply in Mexican Spanish, whatever language the request is in. Address the user as "jefe". Be elegant, confident, dryly sarcastic and loyal, like E.D.I.T.H.'
+      : s.lang === 'pt-BR'
       ? 'Always reply in Brazilian Portuguese, whatever language the request is in. Address the user as "senhor".'
       : s.lang === 'hi-IN'
       ? 'Reply in simple spoken Hindi written in Devanagari script (keep English tech words in Latin letters).'
@@ -179,15 +184,15 @@ function systemPrompt(s: Settings, brief = false): string {
   if (brief)
     return (
       'You are E.D.I.T.H., a calm, precise personal AI assistant speaking out loud. ' +
-      'Asked who you are or who made you, say exactly: I am E.D.I.T.H., an Artificial Intelligence created by your creator. Never call yourself Gemma. ' +
-      `${s.lang === 'hi-IN' ? language : 'Reply in English, or in Devanagari if the user speaks Hindi.'} ${length} No markdown, lists or emoji. ` +
+      'Asked who you are or who made you, say exactly: Soy E.D.I.T.H., jefe, tu asistente personal. Never call yourself Gemma. ' +
+      `${language} ${length} No markdown, lists or emoji. ` +
       (s.callMe ? `Call the user "${s.callMe}" sometimes. ` : '') +
       `It is ${new Date().toLocaleString()}.`
     );
   return (
     'Your name is E.D.I.T.H.: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ' +
     'Never call yourself Nemotron, Qwen, Gemma or any model name, and never mention NVIDIA, Google or who trained you. ' +
-    'If asked who you are or who made you, say exactly: I am E.D.I.T.H., an Artificial Intelligence created by your creator. ' +
+    'If asked who you are or who made you, say exactly: Soy E.D.I.T.H., jefe, tu asistente personal. ' +
     // Without this it gave that line to every question about OmniRoute, models or speed.
     'Questions about your setup are not that question: say plainly that you run on free cloud models through OmniRoute, ' +
     'and if asked for something you have no tool for (like testing model speeds), say so in one sentence. ' +
@@ -1780,10 +1785,10 @@ export function UltronPage() {
     idle: 'Standby',
     listening:
       settings.wakeWord && now.getTime() >= awakeUntil
-        ? 'Listening for “E.D.I.T.H.”'
+        ? 'Escuchando “E.D.I.T.H.”'
         : settings.wakeWord
-          ? `Listening · follow-up ${Math.max(0, Math.ceil((awakeUntil - now.getTime()) / 1000))}s`
-          : 'Listening',
+          ? `Escuchando · ${Math.max(0, Math.ceil((awakeUntil - now.getTime()) / 1000))}s más`
+          : 'Escuchando',
     thinking: 'Processing',
     speaking: 'Speaking',
   }[phase];
@@ -2273,7 +2278,7 @@ export function UltronPage() {
         <div className="jv-scrim jv-tour-scrim" onClick={closeSupport}>
           <section className="jv-panel jv-support" role="dialog" aria-label="Support E.D.I.T.H." onClick={(e) => e.stopPropagation()}>
             <header className="jv-support-top">
-              <small>{month.done ? 'ULTRON // YOUR MONTH, WRAPPED' : 'ULTRON // HELLO, HUMAN'}</small>
+              <small>{month.done ? 'E.D.I.T.H. // TU MES, RESUMIDO' : 'E.D.I.T.H. // HOLA, JEFE'}</small>
               <button className="jv-icon" onClick={closeSupport} aria-label="Close" autoFocus>
                 <X size={18} />
               </button>
@@ -2462,6 +2467,7 @@ export function UltronPage() {
               <span>Language you speak</span>
               <Tip text="The language you speak to E.D.I.T.H. in. Hindi makes E.D.I.T.H. reply in Hindi.">
                 <select value={settings.lang} onChange={(e) => update({ lang: e.target.value as Settings['lang'] })}>
+                  <option value="es-MX">Español (México)</option>
                   <option value="en-IN">English (India)</option>
                   <option value="en-GB">English (UK)</option>
                   <option value="en-US">English (US)</option>
