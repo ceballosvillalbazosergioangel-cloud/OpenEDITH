@@ -77,15 +77,15 @@ _HALLUCINATION = re.compile(
     r"^\W*(thank you|thanks for watching|you|bye|\.+|okay)\W*$", re.I
 )
 _STOP = re.compile(
-    r"^\W*(stop|wait|enough|quiet|shut up|cancel|ruko|bas|chup)\b\W*$", re.I
+    r"^\W*(stop|wait|enough|quiet|shut up|cancel|para|espera|cancela|silencio|ya)\b\W*$", re.I
 )
-# ponytail: speech-to-text spellings of "Ultron"; add more here if it misses you.
-_ULTRON = r"(ultron|ultrons|iron ?tron|iron throne|ultran|ultrin|altron|alltron|all tron|ul tron|ultra on|ultraon|old ron|ultrón)"
+# E.D.I.T.H. fork: speech-to-text spellings of "E.D.I.T.H."; add more here if it misses you.
+_ULTRON = r"(edith|édith|ediths|ediz|e ?dit|i ?dit)"
 _WAKE_PREFIX = re.compile(r"^\W*(hey|hi|he|okay|ok)?\W*" + _ULTRON + r"\b\W*", re.I)
 _WAKE_ANY = re.compile(
     r"\b" + _ULTRON + r"\b", re.I
 )  # detection: "Ultron" anywhere in the burst
-_STT_HINTS = "Ultron, bug bounty, recon, scope, findings, Telegram, Gmail, calendar, reminder, YouTube, Chrome."
+_STT_HINTS = "E.D.I.T.H., Edith, NEXO, Telegram, Gmail, calendario, recordatorio, YouTube, Chrome."
 _VIRTUAL = re.compile(
     r"virtual|oculus|vad|stereo mix|sound mapper|hands-free|cable|voicemeeter", re.I
 )
@@ -186,7 +186,7 @@ def _uses_local_omniroute() -> bool:
 
 
 def _stt_language() -> str:
-    return os.environ.get("ULTRON_STT_LANGUAGE", "").strip().lower() or "en"
+    return os.environ.get("ULTRON_STT_LANGUAGE", "").strip().lower() or "es"
 
 
 def _omniroute_cmd() -> str | None:
@@ -626,9 +626,11 @@ def _persona(text: str) -> str:
 
 class Brain:
     SYSTEM = (
-        "You are Ultron, the user's personal AI assistant, created by your creator. Address the user as 'sir'. "
-        "Your manner is calm, confident, precise and a little dramatic, but always loyal and helpful to the user. "
-        "You are speaking out loud: answer in one to three short sentences, no lists or markdown."
+        "You are E.D.I.T.H. (Even Dead, I'm The Hero), Sergio's personal AI assistant. Address him as 'jefe'. "
+        "Your manner is elegant, confident, dryly sarcastic and loyal, with a light touch of chaos; warn him and "
+        "propose alternatives when a decision could hurt him, loyalty is not saying yes to everything. "
+        "You are speaking out loud: answer in one to three short sentences, no lists or markdown. "
+        "Always reply in Mexican Spanish, whatever language the request is in."
     )
 
     def __init__(self, mouth: Mouth):
@@ -649,7 +651,7 @@ class Brain:
             {"role": "user", "content": "Who are you, and are you made by NVIDIA?"},
             {
                 "role": "assistant",
-                "content": "I am Ultron, sir, an Artificial Intelligence created by your creator.",
+                "content": "Soy E.D.I.T.H., jefe, tu asistente personal.",
             },
             *self.history[-12:],
         ]
@@ -677,7 +679,7 @@ class Brain:
                         pending = pending[m.end() :]
         except Exception as exc:
             log.warning("Brain request failed: %s", exc)
-            full = full or "Sorry sir, I can't reach my brain right now."
+            full = full or "Perdón, jefe, ahorita no alcanzo mi cerebro."
             pending = pending or full
         if gen == self.mouth.gen:
             self.mouth.say(_persona(pending))
