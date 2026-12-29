@@ -4,46 +4,63 @@
  * en azul eléctrico #0B6BFF y dorado. Solo visual: no bloquea toques.
  */
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
+import { useEffect, useState } from 'react';
+export type HudPanel = 'nexo' | 'hoy' | 'tareas' | 'mapa' | 'musica' | 'sistema';
 
 const BARS = [26, 48, 70, 40, 86, 58, 34, 76, 52, 92, 44, 66, 30, 80, 56, 38, 72, 48, 88, 42, 62, 34, 78, 54, 90, 46, 68, 36, 82, 50, 74, 40, 60, 88, 44, 70, 32, 84, 58, 48];
 
 export function EdithHud({ phase }: { phase: Phase }) {
+  // Solo la bola azul: los paneles nacen cerrados y se abren por voz.
+  const [open, setOpen] = useState<Set<HudPanel>>(new Set());
+  useEffect(() => {
+    const on = (e: Event) => {
+      const panel = (e as CustomEvent<HudPanel | 'cerrar'>).detail;
+      setOpen((prev) => {
+        if (panel === 'cerrar') return new Set();
+        const next = new Set(prev);
+        if (next.has(panel)) next.delete(panel); else next.add(panel);
+        return next;
+      });
+    };
+    window.addEventListener('edith-hud', on);
+    return () => window.removeEventListener('edith-hud', on);
+  }, []);
   const now = new Date();
   const hora = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
   return (
     <div className={`ehud ehud-${phase}`} aria-hidden>
       <style>{CSS}</style>
-      <div className="ehud-grid" />
+      {open.size > 0 && <div className="ehud-grid" />}
       <div className="ehud-ring ehud-ring-a" />
       <div className="ehud-ring ehud-ring-b" />
       <div className="ehud-ring ehud-ring-c" />
-      <div className="ehud-corner ehud-tl" />
-      <div className="ehud-corner ehud-tr" />
-      <div className="ehud-corner ehud-bl" />
-      <div className="ehud-corner ehud-br" />
+      {open.size > 0 && <div className="ehud-corner ehud-tl" />}
+      {open.size > 0 && <div className="ehud-corner ehud-tr" />}
+      {open.size > 0 && <div className="ehud-corner ehud-bl" />}
+      {open.size > 0 && <div className="ehud-corner ehud-br" />}
 
-      <section className="ehud-panel ehud-nexo">
+      {open.has('nexo') && (<section className="ehud-panel ehud-nexo">
         <h4>NEXO</h4>
         <p>Ilegal Fade · en prueba</p>
         <p>Happy Nails · en prueba</p>
         <p className="ehud-dim">Mañana: cafeterías</p>
-      </section>
+      </section>)}
 
-      <section className="ehud-panel ehud-hoy">
+      {open.has('hoy') && (<section className="ehud-panel ehud-hoy">
         <h4>HOY · {hora}</h4>
         <p>Salida a cafeterías</p>
         <p>Meta: 8-10 visitas</p>
         <p className="ehud-dim">1 prueba activada</p>
-      </section>
+      </section>)}
 
-      <section className="ehud-panel ehud-tareas">
+      {open.has('tareas') && (<section className="ehud-panel ehud-tareas">
         <h4>TAREAS</h4>
         <p>✓ Instalar E.D.I.T.H.</p>
         <p>○ Salir a vender NEXO</p>
         <p>○ Seguir a Ilegal y Happy</p>
-      </section>
+      </section>)}
 
-      <section className="ehud-panel ehud-mapa">
+      {open.has('mapa') && (<section className="ehud-panel ehud-mapa">
         <h4>MAPA · TEPALCATES</h4>
         <svg viewBox="0 0 200 110">
           <g stroke="#2f7bff" strokeWidth="1.4" fill="none" opacity="0.85">
@@ -56,9 +73,9 @@ export function EdithHud({ phase }: { phase: Phase }) {
           </g>
         </svg>
         <p className="ehud-dim">Ruta de cafeterías lista</p>
-      </section>
+      </section>)}
 
-      <section className="ehud-panel ehud-musica">
+      {open.has('musica') && (<section className="ehud-panel ehud-musica">
         <h4>MÚSICA</h4>
         <div className="ehud-eq">
           {BARS.slice(0, 18).map((h, i) => (
@@ -66,14 +83,14 @@ export function EdithHud({ phase }: { phase: Phase }) {
           ))}
         </div>
         <p className="ehud-dim">Corridos tumbados</p>
-      </section>
+      </section>)}
 
-      <section className="ehud-panel ehud-sistema">
+      {open.has('sistema') && (<section className="ehud-panel ehud-sistema">
         <h4>SISTEMA</h4>
         <p>Voz es-MX · lista</p>
         <p>Cerebro Gemini gratis</p>
         <p className="ehud-dim">Pilot apagado</p>
-      </section>
+      </section>)}
 
       <div className="ehud-wave">
         {BARS.map((h, i) => (
