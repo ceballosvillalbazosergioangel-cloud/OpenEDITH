@@ -16,6 +16,7 @@ import { checkKey, saveKey } from '../lib/license';
 import { NeuralOrb } from '../lib/neuralOrb';
 import { UltronTour, VOICE } from '../components/UltronTour';
 import { PhoneHud, useBack, type Sheet } from '../components/PhoneHud';
+import { EdithHud } from '../components/EdithHud';
 import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
@@ -1530,6 +1531,23 @@ export function UltronPage() {
   const ask = (t: string) => {
     interrupt();
     void stopRecorder();
+    // HUD por voz: solo la bola azul, las ventanas se abren cuando Sergio lo pide.
+    const hud = t.toLowerCase();
+    const paneles: Record<string, string> = {
+      mapa: 'mapa', 'música': 'musica', musica: 'musica', tareas: 'tareas',
+      nexo: 'nexo', hoy: 'hoy', sistema: 'sistema', planos: 'mapa',
+    };
+    if (/cierra|quita|esconde/.test(hud) && /todo|ventanas|paneles|eso/.test(hud)) {
+      window.dispatchEvent(new CustomEvent('edith-hud', { detail: 'cerrar' }));
+      return;
+    }
+    if (/abre|muestra|pon|enseña|ensena|ver/.test(hud)) {
+      const panel = Object.keys(paneles).find((k) => hud.includes(k));
+      if (panel) {
+        window.dispatchEvent(new CustomEvent('edith-hud', { detail: paneles[panel] }));
+        return;
+      }
+    }
     void respond(t);
   };
   const sendTyped = (e: React.FormEvent) => {
@@ -1825,7 +1843,7 @@ export function UltronPage() {
       <div className="jv-grid" aria-hidden />
       {/* Credit on every launch and in every screen recording */}
       <div className="jv-splash" aria-hidden>
-        <div className="jv-brand">U·L·T·R·O·N</div>
+        <div className="jv-brand">E·D·I·T·H</div>
         <div className="jv-sub">Open E.D.I.T.H. · by Nitish</div>
         <div className="jv-sub jv-url">{REPO}</div>
       </div>
@@ -1897,9 +1915,10 @@ export function UltronPage() {
         />
       ) : (
       <>
+      <EdithHud phase={phase} />
       <header className="jv-top">
         <div>
-          <div className="jv-brand">U·L·T·R·O·N</div>
+          <div className="jv-brand">E·D·I·T·H</div>
           <div className="jv-sub">
             {link === 'pc' ? 'Neural interface · online' : link === 'synced' ? 'Phone · linked to PC' : 'Phone · standalone'}
           </div>
