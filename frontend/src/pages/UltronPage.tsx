@@ -17,6 +17,7 @@ import { NeuralOrb } from '../lib/neuralOrb';
 import { UltronTour, VOICE } from '../components/UltronTour';
 import { PhoneHud, useBack, type Sheet } from '../components/PhoneHud';
 import { EdithHud } from '../components/EdithHud';
+import { TV_PROMPT, runTvTags, setRokuIp } from '../lib/tv';
 import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
@@ -189,7 +190,7 @@ function systemPrompt(s: Settings, brief = false): string {
       'Asked who you are or who made you, say exactly: Soy E.D.I.T.H., jefe, tu asistente personal. Never call yourself Gemma. ' +
       `${language} ${length} No markdown, lists or emoji. ` +
       (s.callMe ? `Call the user "${s.callMe}" sometimes. ` : '') +
-      `It is ${new Date().toLocaleString()}.`
+      TV_PROMPT + `It is ${new Date().toLocaleString()}.`
     );
   return (
     'Your name is E.D.I.T.H.: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ' +
@@ -201,11 +202,12 @@ function systemPrompt(s: Settings, brief = false): string {
     'Speech-to-text can mishear; if a request looks garbled, briefly ask the user to repeat it. ' +
     `${language} ${length} Never use markdown, lists, code blocks or emoji. ` +
     (s.callMe ? `Address the user as "${s.callMe}" occasionally. ` : '') +
-    `The current time is ${new Date().toLocaleString()}.`
+    TV_PROMPT + `The current time is ${new Date().toLocaleString()}.`
   );
 }
 
 function cleanForSpeech(text: string, creator = ''): string {
+  text = text.replace(/\[TV:[^\]]*\]/g, '');
   const by = creator ? `created by ${creator}` : 'created by my creator';
   return text
     .replace(/<think>[\s\S]*?(<\/think>|$)/g, '')
@@ -1316,6 +1318,7 @@ export function UltronPage() {
       if (full) orbBeat('doneAt');
       orbRef.current.effort = 'easy';
       // History goes back to the cloud, so store it without the creator's name.
+      runTvTags(full);
       historyRef.current.push({ role: 'assistant', content: cleanForSpeech(full) });
       if (full) void logTurn(text, cleanForSpeech(full, s.creator)); // PC and phone share it
       awakeRef.current = Date.now() + FOLLOW_UP_MS;
@@ -1531,6 +1534,8 @@ export function UltronPage() {
   const ask = (t: string) => {
     interrupt();
     void stopRecorder();
+    const ip = t.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
+    if (ip && /tele|roku|ip/i.test(t)) setRokuIp(ip[0]);
     // HUD por voz: solo la bola azul, las ventanas se abren cuando Sergio lo pide.
     const hud = t.toLowerCase();
     const paneles: Record<string, string> = {
