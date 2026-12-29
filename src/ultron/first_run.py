@@ -1,10 +1,10 @@
-"""First-time setup for the Ultron desktop app, asked in the console.
+"""First-time setup for the E.D.I.T.H. desktop app, asked in the console.
 
-Asks which AI Ultron should think with, its key, which Ollama and local models to
+Asks which AI E.D.I.T.H. should think with, its key, which Ollama and local models to
 use (an Ollama already running here or on another PC works), and the optional
 extras, then writes ~/.openjarvis/cloud-keys.env. Every question can be left
 empty, and the whole setup can be skipped: the file is then written with empty
-values, ready to fill in by hand. `Start Ultron.cmd --setup` asks again, keeping
+values, ready to fill in by hand. `Start EDITH.cmd --setup` asks again, keeping
 what is already there as the defaults.
 
 Keys are typed hidden, only ever shown masked, and never logged.
@@ -33,7 +33,7 @@ DEFAULT_LOCAL_MODEL = "qwen3.5:2b"  # small, runs on CPU, and can read images
 DEFAULT_OLLAMA = "http://localhost:11434"
 # Ollama's address, the model that answers locally, the model that reads the screen.
 LOCAL_KEYS = ("OLLAMA_HOST", "OMNIROUTE_LOCAL_FALLBACK", "ULTRON_VISION_MODEL")
-SETUP_HINT = "Start Ultron.cmd --setup"
+SETUP_HINT = "Start EDITH.cmd --setup"
 
 
 def keys_file() -> Path:
@@ -123,11 +123,11 @@ def render(values: dict[str, str]) -> str:
     by hand later. Settings this setup doesn't know about are kept at the end."""
     v = dict(values)
     lines = [
-        "# Ultron's keys and settings. Read when Ultron starts: after editing, quit",
-        "# Ultron (right-click the orb or tray icon > Quit) and start it again.",
+        "# E.D.I.T.H.'s keys and settings. Read when E.D.I.T.H. starts: after editing, quit",
+        "# E.D.I.T.H. (right-click the orb or tray icon > Quit) and start it again.",
         f"# Empty lines are ignored. To be asked again: {SETUP_HINT}",
         "",
-        "# Which AI Ultron thinks with: nvidia, openrouter, gemini, glm, openai,",
+        "# Which AI E.D.I.T.H. thinks with: nvidia, openrouter, gemini, glm, openai,",
         "# claude, deepseek or custom. Empty = OmniRoute if installed, else local.",
     ]
     lines += [f"{k}={v.pop(k, '')}" for k in PROVIDER_KEYS]
@@ -364,7 +364,7 @@ def _value(
 
 def _pick(ask: Ask, say: Say, current: str) -> Choice:
     say("")
-    say("Which AI should Ultron think with?")
+    say("Which AI should E.D.I.T.H. think with?")
     for i, c in enumerate(CHOICES, 1):
         say(f"  {i:>2}) {c.label}")
     default = next(
@@ -419,7 +419,7 @@ def _ai(ask: Ask, secret: Ask, say: Say, v: dict[str, str]) -> Choice:
         if choice.omniroute:
             _omniroute(say)
         else:
-            say("Ultron will think with a model in Ollama only: chosen next.")
+            say("E.D.I.T.H. will think with a model in Ollama only: chosen next.")
         return choice
     base, key_name, default_model = providers()[choice.provider]
     v["ULTRON_PROVIDER"] = choice.provider
@@ -456,9 +456,9 @@ def _ai(ask: Ask, secret: Ask, say: Say, v: dict[str, str]) -> Choice:
 
 def _omniroute(say: Say) -> None:
     if omniroute_installed():
-        say("OmniRoute is installed. Ultron starts it for you.")
+        say("OmniRoute is installed. E.D.I.T.H. starts it for you.")
     else:
-        say("OmniRoute isn't installed yet. Until it is, Ultron answers locally.")
+        say("OmniRoute isn't installed yet. Until it is, E.D.I.T.H. answers locally.")
         say("  Install it:  npm install -g omniroute")
     say("  Then open http://127.0.0.1:20128, add your provider keys, and make a")
     say('  combo named exactly "ultron-free" (README, step 4).')
@@ -564,7 +564,7 @@ def _ollama(ask: Ask, say: Say, v: dict[str, str], local_only: bool) -> None:
     say("")
     say("-- Local AI (Ollama) --")
     if local_only:
-        say("Ultron thinks with a model in Ollama, on your own hardware.")
+        say("E.D.I.T.H. thinks with a model in Ollama, on your own hardware.")
     else:
         say("Used when the cloud can't be reached, and to read your screen privately.")
     url = ollama_url(v.get("OLLAMA_HOST") or None)
@@ -579,7 +579,7 @@ def _ollama(ask: Ask, say: Say, v: dict[str, str], local_only: bool) -> None:
         url, models = _ollama_address(ask, say, url)
     if not url:
         if local_only:
-            say("[!] With no Ollama and no cloud AI, Ultron can only run instant")
+            say("[!] With no Ollama and no cloud AI, E.D.I.T.H. can only run instant")
             say("    commands (time, volume, apps). Run setup again to add one.")
         return
     v["OLLAMA_HOST"] = url
@@ -622,9 +622,9 @@ def run(
     v = read_keys()
     say("")
     say("=" * 64)
-    say("  Ultron setup" + ("" if not first_time else ": first start"))
+    say("  E.D.I.T.H. setup" + ("" if not first_time else ": first start"))
     say("=" * 64)
-    say("Ultron needs an AI to think with (most choices below are free), and can")
+    say("E.D.I.T.H. needs an AI to think with (most choices below are free), and can")
     say("use a few optional extras. Every question can be left empty.")
     say(f"You can come back to this any time with: {SETUP_HINT}")
     try:
