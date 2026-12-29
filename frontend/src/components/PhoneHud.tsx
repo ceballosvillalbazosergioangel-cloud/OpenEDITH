@@ -5,6 +5,7 @@ import { ArrowUp, Camera, Crosshair, GraduationCap, MessageSquareText, Mic, Orbi
 import { openKeyPage } from '../lib/brain';
 import { allowPilot } from '../lib/pilot';
 import { lessons, unlearn, type Lesson } from '../lib/teach';
+import { EdithHud } from './EdithHud';
 
 /**
  * The phone's face: one living core, one line of large text, one glass dock in thumb
@@ -15,7 +16,7 @@ type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
 type Line = { role: 'user' | 'ultron' | 'system'; text: string };
 export type Sheet = 'chat' | 'activity' | 'pc';
 
-const IDEAS = ['Plan my day', 'What’s in the news today?', 'Explain something new to me'];
+const IDEAS = ['Planea mi día, jefe', '¿Qué hay en las noticias?', 'Enséñame algo nuevo'];
 
 /** Android's back button closes the top layer (settings, sheet, camera) before leaving the app. */
 export function useBack(open: boolean, closeTop: () => void) {
@@ -30,7 +31,7 @@ export function useBack(open: boolean, closeTop: () => void) {
 
 function greeting(name: string) {
   const h = new Date().getHours();
-  return `Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}${name ? `, ${name}` : ''}`;
+  return `${h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'}${name ? `, ${name}` : ''}`;
 }
 
 const TEACH = 'Let me teach you to ';
@@ -119,6 +120,7 @@ export function PhoneHud(p: {
     <div className={`ph ${p.vision ? 'ph-seeing' : ''}`}>
       <style>{CSS}</style>
       <div className="ph-aura" aria-hidden />
+      <EdithHud phase={phase} />
 
       <header className="ph-top">
         <div className="ph-id">
